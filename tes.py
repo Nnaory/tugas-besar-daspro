@@ -5,34 +5,47 @@
 from list import *
 
 # DEFINISI DAN SPESIFIKASI TYPE BENTUKAN BANTUAN
-# type Timestamp = <h, d, m ,y>
-#   {<h, d, m, y> adalah catatan waktu (timestamp) dengan jam h, hari d, bulan m, dan tahun y}
+"""type Timestamp = <h: integer, d: integer, m: integer, y: integer>
+   {<h, d, m, y> adalah catatan waktu (timestamp) dengan jam h, hari d, bulan m, dan tahun y}"""
 type Timestamp = tuple[int, int, int, int]
 
-# type Cred = <usn: string, pw: string>
-#   {<usn, pw> adalah kredensial yang terdiri dari username usn dan password pw}
+"""type Cred = <usn: string, pw: string>
+   {<usn, pw> adalah kredensial yang terdiri dari username usn dan password pw}"""
 type Cred = tuple[str, str]
 
-# type Coupon = <nama: string, jenis_paket: string, durasi: integer [1, 12], kadaluwarsa: integer [1, 12]>
-#   {<nama, jenis_paket, durasi, kadaluwarsa> adalah kupon yang berlaku untuk jenis paket dan durasi tertentu}
+"""type Coupon = <nama: string, jenis_paket: string, durasi: integer [1, 12], kadaluwarsa: integer [1, 12]>
+   {<nama, jenis_paket, durasi, kadaluwarsa> adalah kupon yang berlaku untuk jenis paket dan durasi tertentu}"""
 type Coupon = tuple[str, str, int, int]
 
-# type UsageHistory = <timestamp: Timestamp, input: string, output: string, kuota_terpakai: real>
-#   {<timestamp, input, output, kuota_terpakai> adalah catatan penggunaan pada timestamp tertentu}
+"""type UsageHistory = <timestamp: Timestamp, input: string, output: string, kuota_terpakai: real>
+   {<timestamp, input, output, kuota_terpakai> adalah catatan penggunaan pada timestamp tertentu}"""
 type UsageHistory = tuple[Timestamp, str, str, float]
 
-# type PurchaseHistory = <nama_paket: string, timestamp: Timestamp>
-#   {<nama_paket, timestamp> adalah catatan pembelian paket pada timestamp tertentu}
-# nama paket, timestamp
+"""type PurchaseHistory = <nama_paket: string, timestamp: Timestamp>
+   {<nama_paket, timestamp> adalah catatan pembelian paket pada timestamp tertentu}"""
 type PurchaseHistory = tuple[str, Timestamp]
 
 # DEFINISI DAN SPESIFIKASI TYPE BENTUKAN AKUN
-# type Account = [Cred, Bal, Pack, Qta, Cop, Hst, Ph]
-#   {Account adalah list berisi kredensial, saldo, jenis paket, kuota, daftar kupon, daftar riwayat, dan daftar riwayat pembelian}
-type Account = list[Cred, float, str, float, Coupon, UsageHistory, PurchaseHistory]
+"""type Account = <Cred: Cred, Bal: real, Pack: string, Qta: integer, Cop: list[Coupon],
+                   Hst: list[UsageHistory], Ph: list[PurchaseHistory], Sdp: integer,
+                   Fs: integer, Tk: integer>
+   {Account berisi kredensial, saldo, jenis paket, kuota, daftar kupon, riwayat penggunaan,
+    riwayat pembelian, sisa durasi paket, free streak, dan total kupon}"""
+type Account = tuple[
+    Cred,
+    float,
+    str,
+    int,
+    list[Coupon],
+    list[UsageHistory],
+    list[PurchaseHistory],
+    int,
+    int,
+    int,
+]
 
-# type Database = list[Account]
-#   {Database adalah list yang setiap elemennya merupakan satu Account}
+"""type Database = list[Account]
+   {Database adalah list yang setiap elemennya merupakan satu Account}"""
 type Database = list[Account]
 
 
@@ -114,32 +127,44 @@ def getTimestampPembelian(purchaseHistory: PurchaseHistory) -> Timestamp:
 
 # DEFINISI DAN SPESIFIKASI SELEKTOR AKUN
 def getCred(akun: Account) -> Cred:
-    """getCred(akun) memberikan kredensial Cred dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph>"""
+    """getCred(akun) memberikan kredensial Cred dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
     return akun[0]
 
 def getSaldo(akun: Account) -> float:
-    """getSaldo(akun) memberikan saldo Bal dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph>"""
+    """getSaldo(akun) memberikan saldo Bal dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
     return akun[1]
 
 def getPaket(akun: Account) -> str:
-    """getPaket(akun) memberikan jenis paket Pack dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph>"""
+    """getPaket(akun) memberikan jenis paket Pack dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
     return akun[2]
 
-def getKuota(akun: Account) -> float:
-    """getKuota(akun) memberikan kuota tersedia Qta dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph>"""
+def getKuota(akun: Account) -> int:
+    """getKuota(akun) memberikan kuota tersedia Qta dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
     return akun[3]
 
 def getKupon(akun: Account) -> list[Coupon]:
-    """getKupon(akun) memberikan daftar kupon Cop dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph>"""
+    """getKupon(akun) memberikan daftar kupon Cop dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
     return akun[4]
 
 def getRiwayatPenggunaan(akun: Account) -> list[UsageHistory]:
-    """getRiwayatPenggunaan(akun) memberikan daftar riwayat Hst dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph>"""
+    """getRiwayatPenggunaan(akun) memberikan daftar riwayat penggunaan Hst dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
     return akun[5]
 
 def getRiwayatPembelian(akun: Account) -> list[PurchaseHistory]:
-    """getRiwayatPembelian(akun) memberikan daftar riwayat pembelian Ph dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph>"""
+    """getRiwayatPembelian(akun) memberikan daftar riwayat pembelian Ph dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
     return akun[6]
+
+def getSisaDurasi(akun: Account) -> int:
+    """getSisaDurasi(akun) memberikan sisa durasi paket Sdp dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
+    return akun[7]
+
+def getFreeStreak(akun: Account) -> int:
+    """getFreeStreak(akun) memberikan free streak Fs dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
+    return akun[8]
+
+def getTotalKupon(akun: Account) -> int:
+    """getTotalKupon(akun) memberikan total kupon Tk dari Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>"""
+    return akun[9]
 
 # ===========================================================
 # DEFINISI DAN SPESIFIKASI KONSTRUKTOR
@@ -173,70 +198,241 @@ def makePurchaseHistory(nama_paket: str, timestamp: Timestamp) -> PurchaseHistor
 # DEFINISI DAN SPESIFIKASI KONSTRUKTOR AKUN
 def makeAccount(
     cred: Cred,
-    saldo: float = 0,
+    saldo: float = 0.0,
     paket: str = "Free",
-    kuota: float = 1000,
+    kuota: int = 1000,
     kupon: list[Coupon] = [],
-    riwayat: list[UsageHistory] = [],
+    riwayat_penggunaan: list[UsageHistory] = [],
     riwayat_pembelian: list[PurchaseHistory] = [],
+    sisa_durasi_paket: int = 0,
+    free_streak: int = 0,
+    total_kupon: int = 0,
 ) -> Account:
-    """makeAccount(cred, saldo, paket, kuota, kupon, riwayat, riwayat_pembelian) membentuk Account sebagai list dari beberapa elemen atau list."""
-    return [
+    """makeAccount(cred, saldo, paket, kuota, kupon, riwayat_penggunaan, riwayat_pembelian, sisa_durasi_paket, free_streak, total_kupon) membentuk Account <Cred, Bal, Pack, Qta, Cop, Hst, Ph, Sdp, Fs, Tk>."""
+    return (
         cred,
         saldo,
         paket,
         kuota,
         kupon,
-        riwayat,
-        riwayat_pembelian
-    ]
+        riwayat_penggunaan,
+        riwayat_pembelian,
+        sisa_durasi_paket,
+        free_streak,
+        total_kupon,
+    )
+
 
 # ===========================================================
 # DEFINISI DAN SPESIFIKASI FUNGSI PREDIKAT
 # ===========================================================
-def isUsernameAda(akun: Account, database: Database) -> Account | bool:
-    """isUsernameAda(akun, database) mencari username secara rekursif dan mengembalikan pesan jika sudah ada (True), atau False jika belum."""
+def isUsernameAda(akun: Account, database: Database) -> bool:
+    """isUsernameAda(akun, database) mencari username secara rekursif dan mengembalikan True jika sudah ada pada database, atau False jika belum."""
     if IsEmpty(database):
         return False
     elif getUsername(getCred(akun)) == getUsername(getCred(FirstElmt(database))):
-        return "Username sudah digunakan, akun gagal dibuat."
+        return True
     else:
         return isUsernameAda(akun, Tail(database))
 
-    
+
 # ===========================================================
-# DEFINISI DAN SPESIFIKASI FUNGSI OPERASI
+# DEFINISI DAN SPESIFIKASI FUNGSI PENDAFTARAN
 # ===========================================================
+def Register(akun: Account, database: Database) -> Database | str:
+    """Register(akun, database) mendaftarkan akun baru dengan paket Free, kuota 1000 karakter, serta tanpa kupon dan riwayat ke dalam database jika username belum digunakan. Jika sudah digunakan, pendaftaran ditolak disertai alasan dan database tidak berubah."""
+    if isUsernameAda(akun, database):
+        return "Pendaftaran ditolak: Username sudah digunakan, akun gagal dibuat."
+    else:
+        return Konsi(
+            database,
+            makeAccount(
+                getCred(akun),
+                getSaldo(akun),
+                "Free",
+                1000,
+                [],
+                [],
+                [],
+                0,
+                0,
+                0,
+            ),
+        )
 
 
-def buyPaketPremium(akun: Account, timestamp: Timestamp) -> Account | str:
-    """buyPaketPremium(akun, timestamp) mengembalikan pesan jika Premium sudah aktif atau saldo tidak cukup. Jika berhasil, membeli Premium dan mencatat pembelian beserta timestamp."""
+# ===========================================================
+# DEFINISI DAN SPESIFIKASI FUNGSI PAKET DAN KUPON
+# ===========================================================
+def buyPaketPremium(
+    akun: Account,
+    nominal: float,
+    status_pembayaran: bool,
+    timestamp: Timestamp,
+) -> Account | str:
+    """buyPaketPremium(akun, nominal, status_pembayaran, timestamp) mengaktivasi paket Premium selama 1 bulan dengan kuota 100000 karakter jika paket saat ini bukan Premium, nominal tepat Rp500.000, status pembayaran berhasil, dan saldo mencukupi. Aktivasi paket berbayar memutus rangkaian bulan gratis (free streak menjadi 0). Jika ditolak, mengembalikan alasan dan tidak mengubah keadaan akun."""
     if getPaket(akun) == "Premium":
-        return "Paket premium sudah aktif, tidak dapat membeli lagi. Mohon tunggu durasi paket habis."
+        return "Aktivasi ditolak: Paket berbayar masih aktif, tidak dapat membeli lagi. Mohon tunggu masa aktif paket berakhir."
+    elif not status_pembayaran:
+        return "Aktivasi ditolak: Status pembayaran gagal."
+    elif nominal != 500000.0:
+        return "Aktivasi ditolak: Nominal pembayaran tidak tepat (harus Rp500.000)."
     elif getSaldo(akun) < 500000.0:
-        return "Saldo anda tidak cukup."
+        return "Aktivasi ditolak: Saldo anda tidak cukup."
     else:
         return makeAccount(
             getCred(akun),
             getSaldo(akun) - 500000.0,
             "Premium",
-            100000.0,
+            100000,
             getKupon(akun),
             getRiwayatPenggunaan(akun),
-            Konsi(getRiwayatPembelian(akun), makePurchaseHistory("Premium", timestamp),),
+            Konsi(getRiwayatPembelian(akun), makePurchaseHistory("Premium", timestamp)),
+            1,
+            0,
+            getTotalKupon(akun),
         )
 
 def deletePaketPremium(akun: Account) -> Account | str:
-    """deletePaketPremium(akun) mengembalikan pesan jika Premium tidak aktif. Jika aktif, mengubah paket menjadi Free dan kuota menjadi 1000."""
+    """deletePaketPremium(akun) mengganti paket berbayar (Premium) ke paket gratis (Free) dengan kuota 1000 karakter dan sisa durasi paket 0 tanpa pengembalian uang sebelum masa aktif berakhir. Jika paket berbayar tidak aktif, operasi ditolak disertai alasan."""
     if getPaket(akun) != "Premium":
-        return "Paket premium tidak aktif, tidak dapat dihapus."
+        return "Pergantian paket ditolak: Paket berbayar tidak aktif, akun sudah berada pada paket gratis."
     else:
         return makeAccount(
             getCred(akun),
             getSaldo(akun),
             "Free",
-            1000.0,
+            1000,
             getKupon(akun),
             getRiwayatPenggunaan(akun),
             getRiwayatPembelian(akun),
+            0,
+            0,
+            getTotalKupon(akun),
         )
+
+def redeemKupon(akun: Account, timestamp: Timestamp) -> Account | str:
+    """redeemKupon(akun, timestamp) menukarkan kupon yang tersimpan untuk mengaktivasi paket berbayar (Premium) selama 1 bulan dengan kuota 100000 karakter seharga Rp0 tanpa mengurangi saldo, menghabiskan kupon tersebut, dan memutus rangkaian bulan gratis. Redeem hanya diperbolehkan saat paket gratis dan akun memiliki kupon."""
+    if getPaket(akun) != "Free":
+        return "Redeem ditolak: Redeem hanya diperbolehkan saat paket gratis (paket berbayar masih aktif)."
+    elif IsEmpty(getKupon(akun)):
+        return "Redeem ditolak: Akun tidak memiliki kupon yang tersimpan."
+    else:
+        return makeAccount(
+            getCred(akun),
+            getSaldo(akun),
+            "Premium",
+            100000,
+            Tail(getKupon(akun)),
+            getRiwayatPenggunaan(akun),
+            Konsi(getRiwayatPembelian(akun), makePurchaseHistory("Premium (Kupon)", timestamp)),
+            1,
+            0,
+            getTotalKupon(akun),
+        )
+
+
+# ===========================================================
+# DEFINISI DAN SPESIFIKASI FUNGSI WAKTU
+# ===========================================================
+def simulasiSatuBulanAkun(akun: Account) -> Account:
+    """simulasiSatuBulanAkun(akun) menyimulasikan berjalannya waktu 1 bulan pada satu akun secara konsisten:
+    - Jika akun sedang menggunakan paket Premium, masa aktif (sisa durasi) berkurang 1 bulan. Ketika masa aktif habis (menjadi 0), paket kembali ke Free dengan kuota penuh 1000 karakter dan memulai rangkaian bulan gratis baru (free streak = 0).
+    - Jika akun berada pada paket Free, kuota direset menjadi 1000 karakter dan free streak bertambah 1.
+    - Setiap menyelesaikan 5 bulan gratis berturut-turut (free streak mencapai 5), rangkaian 5 bulan baru dimulai (free streak kembali 0). Jika kupon tersimpan masih kosong dan total kupon yang pernah diberikan kurang dari 5, akun mendapat 1 kupon aktivasi paket Premium 1 bulan tanpa kedaluwarsa (direpresentasikan dengan nilai kadaluwarsa 0) dan total kupon yang pernah diberikan bertambah 1."""
+    if getPaket(akun) == "Premium":
+        if getSisaDurasi(akun) - 1 <= 0:
+            return makeAccount(
+                getCred(akun),
+                getSaldo(akun),
+                "Free",
+                1000,
+                getKupon(akun),
+                getRiwayatPenggunaan(akun),
+                getRiwayatPembelian(akun),
+                0,
+                0,
+                getTotalKupon(akun),
+            )
+        else:
+            return makeAccount(
+                getCred(akun),
+                getSaldo(akun),
+                "Premium",
+                100000,
+                getKupon(akun),
+                getRiwayatPenggunaan(akun),
+                getRiwayatPembelian(akun),
+                getSisaDurasi(akun) - 1,
+                0,
+                getTotalKupon(akun),
+            )
+    else:
+        if getFreeStreak(akun) + 1 == 5:
+            if IsEmpty(getKupon(akun)) and getTotalKupon(akun) < 5:
+                return makeAccount(
+                    getCred(akun),
+                    getSaldo(akun),
+                    "Free",
+                    1000,
+                    Konsi(getKupon(akun), makeCoupon("Kupon Gratis 1 Bulan", "Premium", 1, 0)),
+                    getRiwayatPenggunaan(akun),
+                    getRiwayatPembelian(akun),
+                    0,
+                    0,
+                    getTotalKupon(akun) + 1,
+                )
+            else:
+                return makeAccount(
+                    getCred(akun),
+                    getSaldo(akun),
+                    "Free",
+                    1000,
+                    getKupon(akun),
+                    getRiwayatPenggunaan(akun),
+                    getRiwayatPembelian(akun),
+                    0,
+                    0,
+                    getTotalKupon(akun),
+                )
+        else:
+            return makeAccount(
+                getCred(akun),
+                getSaldo(akun),
+                "Free",
+                1000,
+                getKupon(akun),
+                getRiwayatPenggunaan(akun),
+                getRiwayatPembelian(akun),
+                0,
+                getFreeStreak(akun) + 1,
+                getTotalKupon(akun),
+            )
+
+def simulasiBulanAkun(akun: Account, bulan: int) -> Account | str:
+    """simulasiBulanAkun(akun, bulan) menyimulasikan berjalannya waktu sebanyak bulan (bulan >= 0) secara bertahap per bulan pada satu akun tanpa menunggu waktu nyata dan tanpa tanggal kalender."""
+    if bulan < 0:
+        return "Simulasi ditolak: Jumlah bulan simulasi tidak boleh negatif."
+    elif bulan == 0:
+        return akun
+    else:
+        return simulasiBulanAkun(simulasiSatuBulanAkun(akun), bulan - 1)
+
+def simulasiSatuBulanDatabase(database: Database) -> Database:
+    """simulasiSatuBulanDatabase(database) menyimulasikan berjalannya waktu selama 1 bulan untuk seluruh akun di dalam database secara rekursif."""
+    if IsEmpty(database):
+        return []
+    else:
+        return Konso(
+            simulasiSatuBulanAkun(FirstElmt(database)),
+            simulasiSatuBulanDatabase(Tail(database)),
+        )
+
+def simulasiBulan(database: Database, bulan: int) -> Database | str:
+    """simulasiBulan(database, bulan) menyimulasikan berjalannya waktu sebanyak bulan (bulan >= 0) untuk seluruh akun di dalam database tanpa tanggal kalender dan tanpa menunggu waktu nyata."""
+    if bulan < 0:
+        return "Simulasi ditolak: Jumlah bulan simulasi tidak boleh negatif."
+    elif bulan == 0:
+        return database
+    else:
+        return simulasiBulan(simulasiSatuBulanDatabase(database), bulan - 1)
